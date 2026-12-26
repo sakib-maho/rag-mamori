@@ -1,0 +1,9 @@
+test_control (test_harness.HarnessTests.test_control) ... ok
+test_each_mutant (test_harness.HarnessTests.test_each_mutant) ... ok
+test_empty_case (test_harness.HarnessTests.test_empty_case) ... ok
+test_incomplete_has_priority_and_is_redacted (test_harness.HarnessTests.test_incomplete_has_priority_and_is_redacted) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.003s
+
+OK

@@ -1,0 +1,144 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -e . -r constraints/dev.txt -r constraints/qdrant.txt
+      - run: ruff format --check .
+      - run: ruff check .
+      - run: mypy
+
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python -m pip install pip-audit
+      # CVE-2026-137940: Pillow's ImageMath, no fixed release yet. Pillow comes with llama-index-core
+      # and no image is ever opened here. Remove the exception once a fix is out.
+      - run: |
+          for file in constraints/*.txt; do
+            pip-audit --no-deps --disable-pip --requirement "$file" --ignore-vuln CVE-2026-137940
+          done
+      - name: Scan the full history for secrets
+        run: docker run --rm -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact --no-banner
+
+  core:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install -e . pytest hypothesis -c constraints/dev.txt
+      - run: pytest
+
+  integrations:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            python: "3.12"
+            constraints: latest
+            marker: llamaindex or langchain
+          - os: ubuntu-latest
+            python: "3.12"
+            constraints: llamaindex-0.14.23
+            marker: llamaindex and not langchain
+          - os: ubuntu-latest
+            python: "3.11"
+            constraints: python-3.11
+            marker: llamaindex or langchain
+          - os: ubuntu-latest
+            python: "3.13"
+            constraints: latest
+            marker: llamaindex or langchain
+          - os: macos-latest
+            python: "3.12"
+            constraints: latest
+            marker: llamaindex or langchain
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - run: >
+          python -m pip install -e . pytest hypothesis
+          -c constraints/dev.txt -r constraints/${{ matrix.constraints }}.txt
+      # A skipped integration must not look like a tested one.
+      - run: pytest -m "${{ matrix.marker }}" -rs --junit-xml=results.xml
+      - run: python -c "import xml.etree.ElementTree as E; s=E.parse('results.xml').getroot()[0]; assert s.get('skipped')=='0' and int(s.get('tests'))>0"
+
+  qdrant:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - python: "3.12"
+            constraints: qdrant
+          - python: "3.11"
+            constraints: python-3.11
+          - python: "3.13"
+            constraints: qdrant
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - run: >
+          python -m pip install -e . pytest hypothesis
+          -c constraints/dev.txt -r constraints/${{ matrix.constraints }}.txt
+      - run: docker pull "$(python -c 'from mamori.integrations.qdrant_server import IMAGE; print(IMAGE)')"
+      - run: pytest -m qdrant
+        env:
+          MAMORI_REQUIRE_QDRANT: "1"
+
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python -m pip install build -c constraints/dev.txt
+      - run: python -m build
+      - name: Install each artifact in a clean environment
+        run: |
+          for artifact in dist/*.whl dist/*.tar.gz; do
+            rm -rf /tmp/clean && python -m venv /tmp/clean
+            /tmp/clean/bin/pip install "$artifact"
+            (cd /tmp && /tmp/clean/bin/mamori demo --profile healthy --scenario all)
+            code=0; (cd /tmp && /tmp/clean/bin/mamori demo --profile faulty) || code=$?
+            test "$code" -eq 1
+          done

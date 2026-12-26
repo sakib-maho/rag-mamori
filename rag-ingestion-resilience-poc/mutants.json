@@ -1,0 +1,72 @@
+{
+  "target": "mutants",
+  "exit_code": 1,
+  "results": [
+    {
+      "case": "failed-update",
+      "status": "violation",
+      "checks": [
+        {
+          "name": "initial index",
+          "expected": 3,
+          "actual": 3,
+          "passed": true
+        },
+        {
+          "name": "previous chunks survive failed update",
+          "expected": 3,
+          "actual": 0,
+          "passed": false
+        },
+        {
+          "name": "failed revision is absent",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "case": "failed-first-ingestion-retry",
+      "status": "violation",
+      "checks": [
+        {
+          "name": "failed insert has no chunks",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "retry indexes all chunks",
+          "expected": 3,
+          "actual": 0,
+          "passed": false
+        },
+        {
+          "name": "repeated retry is idempotent",
+          "expected": 3,
+          "actual": 0,
+          "passed": false
+        }
+      ]
+    },
+    {
+      "case": "delete-mid-index",
+      "status": "violation",
+      "checks": [
+        {
+          "name": "orphaned chunks after delete",
+          "expected": 0,
+          "actual": 3,
+          "passed": false
+        },
+        {
+          "name": "replacement retrieval top-k",
+          "expected": 3,
+          "actual": 0,
+          "passed": false
+        }
+      ]
+    }
+  ]
+}

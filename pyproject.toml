@@ -1,0 +1,87 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "rag-mamori"
+version = "0.1.0"
+description = "Deterministic lifecycle resilience tests for RAG ingestion pipelines"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Md Robiul Islam Sakib" }]
+keywords = ["rag", "testing", "fault-injection", "ingestion", "vector-store"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Software Development :: Testing",
+  "Typing :: Typed",
+]
+dependencies = []
+
+[project.optional-dependencies]
+llamaindex = ["llama-index-core>=0.14.23,<0.15"]
+langchain = ["langchain-core>=1.9.6,<2"]
+qdrant = [
+  "llama-index-core>=0.14.23,<0.15",
+  "llama-index-vector-stores-qdrant>=0.11,<0.12",
+  "qdrant-client>=1.21,<2",
+]
+dev = [
+  "build>=1.6",
+  "hypothesis>=6.179",
+  "mypy>=2.5",
+  "pytest>=9.2",
+  "ruff>=0.17",
+]
+
+[project.scripts]
+mamori = "mamori.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mamori"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "/src", "/tests", "/docs", "/examples", "/constraints", "/benchmarks", "/repros", "/*.md", "/LICENSE",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers --strict-config"
+filterwarnings = ["error"]
+markers = [
+  "llamaindex: runs against the installed llama-index-core package",
+  "langchain: runs against the installed langchain-core package",
+  "qdrant: runs against a real Qdrant server in Docker",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["rag-ingestion-resilience-poc"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "ASYNC", "S", "SIM", "RUF", "PT", "RET", "TRY004", "TRY201"]
+ignore = [
+  "RUF001", "RUF002", "RUF003", # Japanese text legitimately uses full-width characters
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]
+"repros/*" = ["S101", "S110", "SIM105"] # Kept plain so that it reads well in a bug report.
+"src/mamori/documents.py" = ["E501"] # Full-width characters count as two columns.
+"src/mamori/models.py" = ["S105"] # Status.PASS is not a password.
+"src/mamori/scenarios.py" = ["TRY004"] # from_dict promises ValueError for any bad input.
+
+[tool.mypy]
+strict = true
+files = ["src/mamori"]
+python_version = "3.11"
+warn_unreachable = true

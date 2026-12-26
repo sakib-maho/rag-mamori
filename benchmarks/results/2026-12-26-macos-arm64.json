@@ -1,0 +1,221 @@
+{
+  "repeat": 30,
+  "machine": "arm64",
+  "system": "Darwin 27.2.0",
+  "python": "3.12.13",
+  "versions": {
+    "rag-mamori": "0.1.0",
+    "llama-index-core": "0.14.26",
+    "langchain-core": "1.9.6",
+    "llama-index-vector-stores-qdrant": "0.11.0",
+    "qdrant-client": "1.21.0"
+  },
+  "adapters": [
+    {
+      "group": "synthetic",
+      "adapter": "reference",
+      "scenarios": {
+        "failed-replacement": {
+          "status": "pass",
+          "median_ms": 4.26,
+          "p95_ms": 4.63,
+          "min_ms": 3.98,
+          "max_ms": 4.74,
+          "python_peak_kib": 48.6
+        },
+        "failed-initial-ingestion": {
+          "status": "pass",
+          "median_ms": 3.97,
+          "p95_ms": 5.55,
+          "min_ms": 3.59,
+          "max_ms": 5.67,
+          "python_peak_kib": 47.5
+        },
+        "delete-during-indexing": {
+          "status": "pass",
+          "median_ms": 3.17,
+          "p95_ms": 4.91,
+          "min_ms": 2.97,
+          "max_ms": 5.68,
+          "python_peak_kib": 42.8
+        },
+        "interrupted-update": {
+          "status": "pass",
+          "median_ms": 4.51,
+          "p95_ms": 4.88,
+          "min_ms": 4.31,
+          "max_ms": 4.92,
+          "python_peak_kib": 54.3
+        },
+        "out-of-order-update": {
+          "status": "pass",
+          "median_ms": 3.74,
+          "p95_ms": 3.95,
+          "min_ms": 3.58,
+          "max_ms": 4.37,
+          "python_peak_kib": 47.5
+        }
+      },
+      "rss_before_first_scenario_mib": 35.4,
+      "peak_rss_mib": 36.3
+    },
+    {
+      "group": "in-memory-library",
+      "adapter": "llamaindex",
+      "scenarios": {
+        "failed-replacement": {
+          "status": "violation",
+          "median_ms": 3.2,
+          "p95_ms": 3.42,
+          "min_ms": 3.01,
+          "max_ms": 3.7,
+          "python_peak_kib": 142.6
+        },
+        "failed-initial-ingestion": {
+          "status": "pass",
+          "median_ms": 2.72,
+          "p95_ms": 2.8,
+          "min_ms": 2.53,
+          "max_ms": 2.86,
+          "python_peak_kib": 136.0
+        },
+        "delete-during-indexing": {
+          "status": "violation",
+          "median_ms": 2.11,
+          "p95_ms": 2.25,
+          "min_ms": 1.98,
+          "max_ms": 2.27,
+          "python_peak_kib": 140.5
+        },
+        "interrupted-update": {
+          "status": "violation",
+          "median_ms": 3.69,
+          "p95_ms": 4.29,
+          "min_ms": 3.35,
+          "max_ms": 4.4,
+          "python_peak_kib": 172.5
+        },
+        "out-of-order-update": {
+          "status": "violation",
+          "median_ms": 3.4,
+          "p95_ms": 3.61,
+          "min_ms": 3.23,
+          "max_ms": 3.63,
+          "python_peak_kib": 157.0
+        }
+      },
+      "rss_before_first_scenario_mib": 109.0,
+      "peak_rss_mib": 161.8
+    },
+    {
+      "group": "in-memory-library",
+      "adapter": "langchain",
+      "scenarios": {
+        "failed-replacement": {
+          "status": "pass",
+          "median_ms": 1.38,
+          "p95_ms": 1.58,
+          "min_ms": 1.29,
+          "max_ms": 1.7,
+          "python_peak_kib": 123.5
+        },
+        "failed-initial-ingestion": {
+          "status": "pass",
+          "median_ms": 1.23,
+          "p95_ms": 1.43,
+          "min_ms": 1.19,
+          "max_ms": 1.44,
+          "python_peak_kib": 119.4
+        },
+        "delete-during-indexing": {
+          "status": "violation",
+          "median_ms": 1.0,
+          "p95_ms": 1.14,
+          "min_ms": 0.97,
+          "max_ms": 1.2,
+          "python_peak_kib": 116.7
+        },
+        "interrupted-update": {
+          "status": "pass",
+          "median_ms": 1.66,
+          "p95_ms": 1.99,
+          "min_ms": 1.57,
+          "max_ms": 2.05,
+          "python_peak_kib": 134.3
+        },
+        "out-of-order-update": {
+          "status": "violation",
+          "median_ms": 1.32,
+          "p95_ms": 1.54,
+          "min_ms": 1.25,
+          "max_ms": 1.54,
+          "python_peak_kib": 154.8
+        }
+      },
+      "rss_before_first_scenario_mib": 77.1,
+      "peak_rss_mib": 78.9
+    },
+    {
+      "group": "real-database",
+      "adapter": "qdrant",
+      "scenarios": {
+        "failed-replacement": {
+          "status": "violation",
+          "median_ms": 110.93,
+          "p95_ms": 147.01,
+          "min_ms": 104.15,
+          "max_ms": 153.82,
+          "python_peak_kib": 1126.8
+        },
+        "failed-initial-ingestion": {
+          "status": "pass",
+          "median_ms": 100.57,
+          "p95_ms": 108.72,
+          "min_ms": 91.37,
+          "max_ms": 134.79,
+          "python_peak_kib": 1135.0
+        },
+        "delete-during-indexing": {
+          "status": "violation",
+          "median_ms": 130.23,
+          "p95_ms": 150.67,
+          "min_ms": 121.16,
+          "max_ms": 171.05,
+          "python_peak_kib": 1149.8
+        },
+        "interrupted-update": {
+          "status": "violation",
+          "median_ms": 113.62,
+          "p95_ms": 164.29,
+          "min_ms": 106.8,
+          "max_ms": 164.99,
+          "python_peak_kib": 1186.1
+        },
+        "out-of-order-update": {
+          "status": "violation",
+          "median_ms": 111.79,
+          "p95_ms": 127.06,
+          "min_ms": 102.82,
+          "max_ms": 155.93,
+          "python_peak_kib": 1232.7
+        }
+      },
+      "qdrant_server": "1.21.0",
+      "container_start": {
+        "median_ms": 198.16,
+        "p95_ms": 205.4,
+        "min_ms": 191.72,
+        "max_ms": 205.4
+      },
+      "container_removal": {
+        "median_ms": 193.75,
+        "p95_ms": 238.4,
+        "min_ms": 183.4,
+        "max_ms": 238.4
+      },
+      "rss_before_first_scenario_mib": 147.8,
+      "peak_rss_mib": 234.1,
+      "server_memory": "309.4MiB"
+    }
+  ]
+}

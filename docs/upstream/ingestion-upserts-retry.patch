@@ -1,0 +1,90 @@
+diff --git a/llama-index-core/llama_index/core/ingestion/pipeline.py b/llama-index-core/llama_index/core/ingestion/pipeline.py
+index a0bd2dc..8002a9e 100644
+--- a/llama-index-core/llama_index/core/ingestion/pipeline.py
++++ b/llama-index-core/llama_index/core/ingestion/pipeline.py
+@@ -481,6 +481,8 @@ class IngestionPipeline(BaseModel):
+             existing_hash = self.docstore.get_document_hash(ref_doc_id)
+             if not existing_hash:
+                 # document doesn't exist, so add it
++                if self.vector_store is not None and node.ref_doc_id is None:
++                    self.vector_store.delete(ref_doc_id)
+                 deduped_nodes_to_run.append(node)
+             elif existing_hash and existing_hash != node.hash:
+                 self.docstore.delete_ref_doc(ref_doc_id, raise_error=False)
+@@ -717,6 +719,8 @@ class IngestionPipeline(BaseModel):
+             existing_hash = await self.docstore.aget_document_hash(ref_doc_id)
+             if not existing_hash:
+                 # document doesn't exist, so add it
++                if self.vector_store is not None and node.ref_doc_id is None:
++                    await self.vector_store.adelete(ref_doc_id)
+                 deduped_nodes_to_run.append(node)
+             elif existing_hash and existing_hash != node.hash:
+                 await self.docstore.adelete_ref_doc(ref_doc_id, raise_error=False)
+diff --git a/llama-index-core/tests/ingestion/test_pipeline.py b/llama-index-core/tests/ingestion/test_pipeline.py
+index cfc0b9e..a797d30 100644
+--- a/llama-index-core/tests/ingestion/test_pipeline.py
++++ b/llama-index-core/tests/ingestion/test_pipeline.py
+@@ -665,3 +665,63 @@ async def test_docstore_strategy_not_mutated_on_arun_without_vector_store() -> N
+             await pipeline.arun(documents=[Document.example()])
+ 
+         assert pipeline.docstore_strategy is strategy
++
++
++class _FailsOnceDocstore(SimpleDocumentStore):
++    """Fail the first write that follows the vector store write."""
++
++    failed: bool = False
++
++    def _fail_once(self) -> None:
++        if not self.failed:
++            self.failed = True
++            raise ConnectionError("injected")
++
++    def set_document_hashes(self, *args: Any, **kwargs: Any) -> None:
++        self._fail_once()
++        super().set_document_hashes(*args, **kwargs)
++
++    async def aset_document_hashes(self, *args: Any, **kwargs: Any) -> None:
++        self._fail_once()
++        await super().aset_document_hashes(*args, **kwargs)
++
++
++@pytest.mark.asyncio
++@pytest.mark.parametrize("use_async", [False, True])
++async def test_upserts_retry_after_docstore_failure_keeps_one_copy(
++    use_async: bool,
++) -> None:
++    docstore, vector_store = _FailsOnceDocstore(), SimpleVectorStore()
++
++    async def ingest() -> None:
++        # A new pipeline has an empty cache, as after a process restart.
++        pipeline = IngestionPipeline(
++            transformations=[SentenceSplitter(), MockEmbedding(embed_dim=4)],
++            docstore=docstore,
++            vector_store=vector_store,
++            docstore_strategy=DocstoreStrategy.UPSERTS,
++        )
++        documents = [Document(text="one chunk", doc_id="1")]
++        if use_async:
++            await pipeline.arun(documents=documents)
++        else:
++            pipeline.run(documents=documents)
++
++    with pytest.raises(ConnectionError):
++        await ingest()
++    await ingest()
++    assert len(vector_store.data.embedding_dict) == 1
++
++
++def test_upserts_keep_chunks_of_one_document_split_across_runs() -> None:
++    vector_store = SimpleVectorStore()
++    pipeline = IngestionPipeline(
++        transformations=[MockEmbedding(embed_dim=4)],
++        docstore=SimpleDocumentStore(),
++        vector_store=vector_store,
++        docstore_strategy=DocstoreStrategy.UPSERTS,
++    )
++    source = {NodeRelationship.SOURCE: RelatedNodeInfo(node_id="1")}
++    for text in ("first", "second"):
++        pipeline.run(nodes=[TextNode(text=text, relationships=source)])
++    assert len(vector_store.data.embedding_dict) == 2
