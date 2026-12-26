@@ -22,7 +22,7 @@ First version.
 - Standalone script for duplicate chunks after a docstore failure, reported as
   [LlamaIndex #25164](https://github.com/run-llama/llama_index/issues/25164).
 - Benchmarks that keep synthetic, in-memory and real database results apart.
-- Tested on Python 3.11, except the Qdrant adapter.
+- Every adapter is tested on Python 3.11, 3.12 and 3.13, on Linux (x86-64) and macOS (arm64).
 
 ### Core
 

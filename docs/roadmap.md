@@ -4,9 +4,9 @@ This is a list of intentions, not promises.
 
 ## Before the first release
 
-- Run the CI workflow on GitHub. It has only been checked locally, and x86-64 Linux is untested.
 - Follow up on [LlamaIndex #25164](https://github.com/run-llama/llama_index/issues/25164). See the [notes](upstream/llamaindex-25164.md).
-- Turn on private vulnerability reporting, which [SECURITY.md](../SECURITY.md) relies on.
+- Turn on private vulnerability reporting, which [SECURITY.md](../SECURITY.md) relies on. GitHub only
+  offers it for public repositories, so do this right after changing the visibility.
 
 ## Worth adding next
 

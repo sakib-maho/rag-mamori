@@ -1,6 +1,6 @@
 # Findings
 
-Observed on 26 December 2026 with Python 3.12 on macOS and Docker 28.3.3. The tests in
+Observed on 26 December 2026 on macOS, and the same on x86-64 Linux in CI. The tests in
 `tests/test_integrations.py`, `tests/test_phase2_integrations.py` and `tests/test_qdrant.py` assert
 these results, so a change upstream shows up as a failing test.
 

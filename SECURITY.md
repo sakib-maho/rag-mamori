@@ -59,6 +59,13 @@ use your Docker daemon can read it with `docker inspect`.
 `--adapter module:factory` imports and runs that module. A replayed report can never choose a module
 to import. You have to name it on the command line.
 
+## Dependencies
+
+The core has no runtime dependencies. CI checks the pinned versions of the optional libraries for known
+vulnerabilities. One is currently accepted: CVE-2026-137940 in Pillow, which `llama-index-core`
+installs. No fixed release existed on 26 December 2026. It affects `ImageMath`, and RAG Mamori never
+opens images.
+
 ## Cleanup
 
 Hooks, adapters and temporary files are cleaned up after errors, deadlines, Ctrl-C and SIGTERM.

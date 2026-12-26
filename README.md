@@ -1,6 +1,6 @@
 # RAG Mamori (RAG守り)
 
-[日本語](README.ja.md)
+[日本語](https://github.com/sakib-maho/rag-mamori/blob/main/README.ja.md)
 
 RAG Mamori tests what happens to your documents when RAG ingestion goes wrong. It makes an
 ingestion step fail or pause at an exact point, then checks the index to see whether the right
@@ -68,7 +68,7 @@ attention, while ingestion is often treated as finished once the job succeeds. I
 repeatable way to ask a different question: if this update fails halfway, what will users be able
 to find?
 
-It began as a [proof of concept](rag-ingestion-resilience-poc/README.md) that reproduced two reported
+It began as a [proof of concept](https://github.com/sakib-maho/rag-mamori/blob/main/rag-ingestion-resilience-poc/README.md) that reproduced two reported
 LlamaIndex bugs with injected failures. That worked, so I turned it into a tool that can test other
 pipelines and a real vector database.
 
@@ -128,13 +128,13 @@ defect in Qdrant.
 - **Duplicate chunks after a retry.** With LlamaIndex, if the docstore write fails after the vectors
   are written, a retry stores the same chunks twice. I found no earlier report of this and filed
   [LlamaIndex #25164](https://github.com/run-llama/llama_index/issues/25164). A
-  [standalone script](repros/llamaindex_docstore_failure_duplicates.py) reproduces it without RAG Mamori.
+  [standalone script](https://github.com/sakib-maho/rag-mamori/blob/main/repros/llamaindex_docstore_failure_duplicates.py) reproduces it without RAG Mamori.
 - **Skipped documents.** With the `duplicates_only` strategy, a failed first ingest is never retried
   properly (#22638).
 - **Deletion and out-of-order updates.** I found no documented guarantee for these in either library.
   A violation means "your application must coordinate this itself", not "this library has a bug".
 
-All results, including the other boundaries, are in [docs/findings.md](docs/findings.md).
+All results, including the other boundaries, are in [docs/findings.md](https://github.com/sakib-maho/rag-mamori/blob/main/docs/findings.md).
 
 ## What each adapter supports
 
@@ -147,18 +147,18 @@ All results, including the other boundaries, are in [docs/findings.md](docs/find
 | Delete, and check bookkeeping | yes | yes | yes | yes |
 | Reports that a document is unavailable | yes | no | no | no |
 | Ownership verified with the target | no | no | no | yes |
-| Tested on Python 3.11 | yes | yes | yes | **no** |
-| Tested on Python 3.12 | yes | yes | yes | yes |
-| Tested on Python 3.13 | yes | no | no | no |
+| Tested on Python 3.11, 3.12 and 3.13 | yes | yes | yes | yes |
+| Tested on Linux (x86-64) | yes | yes | yes | yes |
+| Tested on macOS (arm64) | yes | yes | yes | yes |
 
-Python 3.11 was tested on Linux (arm64), and 3.12 and 3.13 on macOS (arm64). Anything an adapter does
-not support is reported as incomplete.
+On macOS the integrations were tested with Python 3.12 and 3.13, and the core with all three versions.
+Windows is untested. Anything an adapter does not support is reported as incomplete.
 
 ## Cost of a run
 
 A scenario takes about 1 to 5 ms with the in-memory and reference adapters, and 100 to 130 ms with
 Qdrant once its container is running. These numbers describe the test tool, not the speed of the
-libraries or the database. See [docs/benchmarks.md](docs/benchmarks.md).
+libraries or the database. See [docs/benchmarks.md](https://github.com/sakib-maho/rag-mamori/blob/main/docs/benchmarks.md).
 
 ## Why this matters for Japanese enterprise knowledge systems
 
@@ -190,8 +190,8 @@ not turn up a tool with this exact scope. That is not proof that none exists.
 
 Write an adapter that implements a few small protocols, and call
 `await env.faults.reach(Boundary.EMBED)` at the point where embedding is requested.
-[examples/custom_adapter.py](examples/custom_adapter.py) is a complete example, and
-[examples/github-actions.yml](examples/github-actions.yml) shows a CI job.
+[examples/custom_adapter.py](https://github.com/sakib-maho/rag-mamori/blob/main/examples/custom_adapter.py) is a complete example, and
+[examples/github-actions.yml](https://github.com/sakib-maho/rag-mamori/blob/main/examples/github-actions.yml) shows a CI job.
 
 ```sh
 mamori run --adapter my_package.my_adapter:factory
@@ -202,7 +202,7 @@ incomplete, never as a pass.
 
 If your adapter talks to a server, register its credentials with `env.secrets.add(value)` so that they
 are removed from reports, and implement `verify_ownership()` to prove that the target was created for
-the test. [examples/qdrant_shared_server.py](examples/qdrant_shared_server.py) shows how to run many
+the test. [examples/qdrant_shared_server.py](https://github.com/sakib-maho/rag-mamori/blob/main/examples/qdrant_shared_server.py) shows how to run many
 scenarios against one Qdrant container.
 
 ## Limitations
@@ -218,14 +218,14 @@ scenarios against one Qdrant container.
 - One operation is paused at a time. This is not a general concurrency explorer.
 - The deadline cannot interrupt an adapter that blocks the event loop.
 - Adapters are trusted code. Only in-process, temporary-file and loopback targets are accepted, but an
-  adapter can describe its target incorrectly. [SECURITY.md](SECURITY.md) lists what this cannot
+  adapter can describe its target incorrectly. [SECURITY.md](https://github.com/sakib-maho/rag-mamori/blob/main/SECURITY.md) lists what this cannot
   guarantee.
 - Passing means these schedules passed. It is not proof of correctness.
 
 ## More
 
-[Architecture](docs/architecture.md) · [Findings](docs/findings.md) ·
-[Benchmarks](docs/benchmarks.md) · [Roadmap](docs/roadmap.md) · [Security](SECURITY.md) ·
-[Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+[Architecture](https://github.com/sakib-maho/rag-mamori/blob/main/docs/architecture.md) · [Findings](https://github.com/sakib-maho/rag-mamori/blob/main/docs/findings.md) ·
+[Benchmarks](https://github.com/sakib-maho/rag-mamori/blob/main/docs/benchmarks.md) · [Roadmap](https://github.com/sakib-maho/rag-mamori/blob/main/docs/roadmap.md) · [Security](https://github.com/sakib-maho/rag-mamori/blob/main/SECURITY.md) ·
+[Contributing](https://github.com/sakib-maho/rag-mamori/blob/main/CONTRIBUTING.md) · [Changelog](https://github.com/sakib-maho/rag-mamori/blob/main/CHANGELOG.md)
 
 MIT License. Copyright (c) 2026 Md Robiul Islam Sakib.
