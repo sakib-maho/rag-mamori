@@ -15,7 +15,8 @@ keywords = ["rag", "testing", "fault-injection", "ingestion", "vector-store"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Intended Audience :: Developers",
-  "Operating System :: OS Independent",
+  "Operating System :: MacOS",
+  "Operating System :: POSIX :: Linux",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
@@ -40,6 +41,12 @@ dev = [
   "pytest>=9.2",
   "ruff>=0.17",
 ]
+
+[project.urls]
+Repository = "https://github.com/sakib-maho/rag-mamori"
+Documentation = "https://github.com/sakib-maho/rag-mamori#readme"
+Changelog = "https://github.com/sakib-maho/rag-mamori/blob/main/CHANGELOG.md"
+Issues = "https://github.com/sakib-maho/rag-mamori/issues"
 
 [project.scripts]
 mamori = "mamori.cli:main"

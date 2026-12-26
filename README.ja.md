@@ -9,14 +9,16 @@ RAG Mamori は、RAG の文書取り込みが途中で失敗したときに、�
 合成文書と使い捨ての環境だけを使います。チャットボット、取り込みフレームワーク、LLM の評価ツール、
 本番監視ツールではありません。
 
-**状況：** 0.1.0（アルファ版）。PyPI には未公開です。
+**状況：** 0.1.0 はアルファ版です。API やレポートの形式は今後変わる可能性があります。
+Python 3.11、3.12、3.13 を使い、Linux（x86-64）と macOS（arm64）で検証しています。Windows では
+検証していません。利用する前に[制約](#制約)を確認してください。
 
 ## 使い方
 
 Python 3.11 以降で動作します。コア部分に依存パッケージはありません。
 
 ```sh
-python -m pip install .
+python -m pip install rag-mamori
 mamori demo --profile healthy   # 終了コード 0
 mamori demo --profile faulty    # 終了コード 1
 ```
@@ -37,7 +39,7 @@ result: violation (exit 1)
 同じテストを実際のライブラリに対して実行できます。API キーもネットワーク接続も不要です。
 
 ```sh
-python -m pip install '.[llamaindex,langchain]' -c constraints/latest.txt
+python -m pip install 'rag-mamori[llamaindex,langchain]'
 mamori run --adapter llamaindex --json report.json --junit junit.xml
 mamori run --adapter langchain
 mamori replay report.json
@@ -47,12 +49,18 @@ mamori replay report.json
 サーバーはテスト専用のコンテナで起動し、終了後に削除します。既存のサーバーは指定できません。
 
 ```sh
-python -m pip install '.[qdrant]' -c constraints/qdrant.txt
+python -m pip install 'rag-mamori[qdrant]'
 docker pull "$(python -c 'from mamori.integrations.qdrant_server import IMAGE; print(IMAGE)')"
 mamori run --adapter qdrant --scenario all --boundary partial-write
 ```
 
-Python 3.11 では、どの追加パッケージにも `-c constraints/python-3.11.txt` を使ってください。
+検証時と同じバージョンのライブラリを入れるには、`-c` で制約ファイルを指定します。次の例は
+Python 3.12 と 3.13 用です。3.11 では `python-3.11.txt` を使ってください。
+
+```sh
+python -m pip install 'rag-mamori[llamaindex,langchain,qdrant]' \
+  -c https://raw.githubusercontent.com/sakib-maho/rag-mamori/v0.1.0/constraints/qdrant.txt
+```
 
 | 終了コード | 意味 |
 |---|---|

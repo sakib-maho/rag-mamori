@@ -53,4 +53,13 @@ values and explain the change in the pull request.
 
 To move to a new Qdrant release, change `VERSION` and `DIGEST` together in `qdrant_server.py`.
 
+## Releasing
+
+1. Update the version in `pyproject.toml` and `src/mamori/__init__.py`, `CHANGELOG.md`, and the versions
+   in the READMEs. Add `docs/release-notes/vX.Y.Z.md`.
+2. When CI is green on `main`, push the tag `vX.Y.Z`. The release workflow publishes to PyPI through
+   trusted publishing, then creates the GitHub release.
+
+## Scope
+
 Dashboards, hosted services, LLM evaluation and production scanning are out of scope.

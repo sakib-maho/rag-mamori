@@ -9,14 +9,16 @@ revision is there, whether anything was duplicated, and whether deleted content 
 It is a test tool that runs on synthetic documents in throwaway environments. It is not a chatbot,
 an ingestion framework, an LLM evaluator or a production monitor.
 
-**Status:** 0.1.0, alpha, not published on PyPI.
+**Status:** 0.1.0 is an alpha release. The API and report format may change. It is tested with Python
+3.11, 3.12 and 3.13 on Linux (x86-64) and macOS (arm64), not on Windows. Read the
+[limitations](#limitations) before you rely on it.
 
 ## Try it
 
 Python 3.11 or later. The core has no dependencies.
 
 ```sh
-python -m pip install .
+python -m pip install rag-mamori
 mamori demo --profile healthy   # exit 0
 mamori demo --profile faulty    # exit 1
 ```
@@ -37,7 +39,7 @@ repeatable: the same versions give the same report, and `mamori replay` checks t
 Run the same contracts against real libraries. No API key or network access is needed.
 
 ```sh
-python -m pip install '.[llamaindex,langchain]' -c constraints/latest.txt
+python -m pip install 'rag-mamori[llamaindex,langchain]'
 mamori run --adapter llamaindex --json report.json --junit junit.xml
 mamori run --adapter langchain
 mamori replay report.json
@@ -48,12 +50,18 @@ server runs in a container created for the test and removed afterwards. You cann
 existing server.
 
 ```sh
-python -m pip install '.[qdrant]' -c constraints/qdrant.txt
+python -m pip install 'rag-mamori[qdrant]'
 docker pull "$(python -c 'from mamori.integrations.qdrant_server import IMAGE; print(IMAGE)')"
 mamori run --adapter qdrant --scenario all --boundary partial-write
 ```
 
-On Python 3.11, use `-c constraints/python-3.11.txt` for all extras.
+To install the exact library versions that were tested, add `-c` with a constraints file. The file below
+is for Python 3.12 and 3.13. For 3.11, use `python-3.11.txt`.
+
+```sh
+python -m pip install 'rag-mamori[llamaindex,langchain,qdrant]' \
+  -c https://raw.githubusercontent.com/sakib-maho/rag-mamori/v0.1.0/constraints/qdrant.txt
+```
 
 | Exit code | Meaning |
 |---|---|

@@ -3,9 +3,9 @@
 This project follows [Semantic Versioning](https://semver.org/). Report schema versions are separate
 from package versions.
 
-## 0.1.0 (unreleased)
+## 0.1.0 (26 December 2026)
 
-First version.
+First public version, an alpha release.
 
 ### Real vector database and hardening
 

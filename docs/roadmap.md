@@ -2,11 +2,10 @@
 
 This is a list of intentions, not promises.
 
-## Before the first release
+## In progress
 
-- Follow up on [LlamaIndex #25164](https://github.com/run-llama/llama_index/issues/25164). See the [notes](upstream/llamaindex-25164.md).
-- Turn on private vulnerability reporting, which [SECURITY.md](../SECURITY.md) relies on. GitHub only
-  offers it for public repositories, so do this right after changing the visibility.
+- Follow up on [LlamaIndex #25164](https://github.com/run-llama/llama_index/issues/25164). The
+  [candidate fix](upstream/llamaindex-25164.md) will not be proposed until it works with Qdrant.
 
 ## Worth adding next
 
