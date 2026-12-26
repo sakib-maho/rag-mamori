@@ -15,6 +15,10 @@ The Qdrant tests need a running local Docker daemon and the pinned image:
 docker pull "$(python -c 'from mamori.integrations.qdrant_server import IMAGE; print(IMAGE)')"
 ```
 
+If LlamaIndex runs report `unexpected-error (LookupError)`, check whether your Python packages are in a
+directory that other accounts can write to, as on GitHub's Ubuntu runners. NLTK then refuses the data
+bundled with LlamaIndex. Use a virtual environment.
+
 ## Before you open a pull request
 
 ```sh

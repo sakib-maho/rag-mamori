@@ -21,6 +21,19 @@ mamori demo --profile healthy   # exit 0
 mamori demo --profile faulty    # exit 1
 ```
 
+The demo uses a small built-in system. The faulty profile has deliberate defects, so you can see what
+a finding looks like. This is part of its output:
+
+```text
+VIOLATION  delete-during-indexing: A document deleted during indexing stays deleted
+    violation  after-resume:commuting-allowance-draft physical/no-orphaned-chunks: expected 0, observed 3
+    violation  after-resume:commuting-allowance-draft retrieval/deleted-document-not-served: expected 0, observed 3
+result: violation (exit 1)
+```
+
+The document was deleted, but three of its chunks are still stored and still found by search. Runs are
+repeatable: the same versions give the same report, and `mamori replay` checks that.
+
 Run the same contracts against real libraries. No API key or network access is needed.
 
 ```sh
@@ -48,12 +61,18 @@ On Python 3.11, use `-c constraints/python-3.11.txt` for all extras.
 | 1 | At least one confirmed violation |
 | 2 | Something mandatory could not be verified. This takes precedence over 1 |
 
-## Why I started this project
+## Background and motivation
 
 I work professionally on RAG systems. In that work, answer quality gets most of the testing
 attention, while ingestion is often treated as finished once the job succeeds. I wanted a small,
 repeatable way to ask a different question: if this update fails halfway, what will users be able
 to find?
+
+It began as a [proof of concept](rag-ingestion-resilience-poc/README.md) that reproduced two reported
+LlamaIndex bugs with injected failures. That worked, so I turned it into a tool that can test other
+pipelines and a real vector database.
+
+The name comes from the Japanese word *mamori* (守り), which means protection.
 
 Public bug reports show the question is worth asking:
 
@@ -208,7 +227,5 @@ scenarios against one Qdrant container.
 [Architecture](docs/architecture.md) · [Findings](docs/findings.md) ·
 [Benchmarks](docs/benchmarks.md) · [Roadmap](docs/roadmap.md) · [Security](SECURITY.md) ·
 [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
-
-The original [proof of concept](rag-ingestion-resilience-poc/README.md) is kept unchanged.
 
 MIT License. Copyright (c) 2026 Md Robiul Islam Sakib.

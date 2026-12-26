@@ -13,6 +13,8 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+      # NLTK, used by LlamaIndex, refuses data in the runner's world-writable Python directory.
+      - run: python -m venv "$RUNNER_TEMP/venv" && echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
       - run: python -m pip install ./vendor/rag_mamori-0.1.0-py3-none-any.whl -r requirements.txt
       # Exit 1 is a violation and exit 2 is incomplete verification. Both fail the job.
       - run: >

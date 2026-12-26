@@ -21,6 +21,19 @@ mamori demo --profile healthy   # 終了コード 0
 mamori demo --profile faulty    # 終了コード 1
 ```
 
+デモでは、付属の小さなシステムを使います。`faulty` には意図的に不具合を入れてあり、
+問題が見つかったときの表示を確認できます。出力の一部を示します。
+
+```text
+VIOLATION  delete-during-indexing: A document deleted during indexing stays deleted
+    violation  after-resume:commuting-allowance-draft physical/no-orphaned-chunks: expected 0, observed 3
+    violation  after-resume:commuting-allowance-draft retrieval/deleted-document-not-served: expected 0, observed 3
+result: violation (exit 1)
+```
+
+削除したはずの文書のチャンクが 3 件残り、検索結果にも表示されていることを示しています。
+同じバージョンで実行すれば同じレポートが得られ、`mamori replay` で確認できます。
+
 同じテストを実際のライブラリに対して実行できます。API キーもネットワーク接続も不要です。
 
 ```sh
@@ -47,11 +60,17 @@ Python 3.11 では、どの追加パッケージにも `-c constraints/python-3.
 | 1 | 違反を確認 |
 | 2 | 必須の検証を完了できなかった（1 より優先） |
 
-## 開発の動機
+## 背景と開発の動機
 
 私は業務で RAG システムの開発に携わっています。回答品質のテストには力が入る一方で、取り込みは
 「ジョブが成功すれば完了」と見なされがちだと感じてきました。「この更新が途中で失敗したら、利用者は
 何を検索できるのか」を、小さく、何度でも同じ条件で確かめられる手段が欲しいと考えたのが出発点です。
+
+最初に [PoC](rag-ingestion-resilience-poc/README.ja.md) を作り、報告済みの LlamaIndex の不具合 2 件を、
+意図的に障害を起こして再現しました。この方法が有効だと分かったため、ほかのパイプラインや
+実際のベクトルデータベースも検証できるツールへと発展させました。
+
+名前は日本語の「守り」に由来します。
 
 この問いに意味があることは、公開されている不具合報告からも分かります。
 
@@ -208,7 +227,5 @@ mamori run --adapter my_package.my_adapter:factory
 [アーキテクチャ](docs/architecture.md) · [検証結果の詳細](docs/findings.md) ·
 [ベンチマーク](docs/benchmarks.md) · [ロードマップ](docs/roadmap.md) · [セキュリティ](SECURITY.md) ·
 [コントリビューション](CONTRIBUTING.md) · [変更履歴](CHANGELOG.md)（いずれも英語）
-
-最初の [PoC](rag-ingestion-resilience-poc/README.ja.md) は変更せずに残しています。
 
 MIT License. Copyright (c) 2026 Md Robiul Islam Sakib.
